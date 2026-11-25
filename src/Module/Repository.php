@@ -79,6 +79,11 @@ class Repository implements RepositoryInterface
      */
     protected $dbPrefix;
 
+    /**
+     * @var ModuleIdentityChecker
+     */
+    protected $moduleIdentityChecker;
+
     public function __construct(
         ConnectedClient $connectedClient,
         ModuleBuilder $moduleBuilder,
@@ -87,14 +92,17 @@ class Repository implements RepositoryInterface
         CacheProvider $cacheProvider,
         string $dbPrefix,
         AdminAuthenticationProvider $adminAuthenticationProvider,
+        ModuleIdentityChecker $moduleIdentityChecker,
     ) {
         $this->connectedClient = $connectedClient;
         $this->dbPrefix = $dbPrefix;
         $this->logger = $logger;
         $this->adminAuthenticationProvider = $adminAuthenticationProvider;
+        $this->moduleIdentityChecker = $moduleIdentityChecker;
 
         $this->cacheName = sprintf(
-            '%s_addons_modules',
+            // _v2: drops entries decorated before the module_key identity check (SM-971)
+            '%s_addons_modules_v2',
             $localeCode
         );
 
@@ -161,10 +169,16 @@ class Repository implements RepositoryInterface
             if ($rawModules) {
                 $apiModules[$addon->name] = $addon;
             } else {
-                $listAddonsModules[$addon->name] = $this->moduleBuilder->build(
-                    $addon,
-                    $this->findInDatabaseByName($addon->name)
-                );
+                $database = $this->findInDatabaseByName($addon->name);
+
+                // Same technical name does not mean same product: never decorate another vendor's module
+                if (null !== $database && false === $this->moduleIdentityChecker->isSameProduct($addon->name, (int) $addon->id)) {
+                    $this->logger->warning(sprintf('Installed module %s is not the Addons product %s, catalogue data ignored.', $addon->name, $addon->id));
+
+                    continue;
+                }
+
+                $listAddonsModules[$addon->name] = $this->moduleBuilder->build($addon, $database);
             }
         }
 
