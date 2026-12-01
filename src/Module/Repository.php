@@ -101,8 +101,7 @@ class Repository implements RepositoryInterface
         $this->moduleIdentityChecker = $moduleIdentityChecker;
 
         $this->cacheName = sprintf(
-            // _v2: drops entries decorated before the module_key identity check (SM-971)
-            '%s_addons_modules_v2',
+            '%s_addons_modules',
             $localeCode
         );
 
@@ -171,7 +170,6 @@ class Repository implements RepositoryInterface
             } else {
                 $database = $this->findInDatabaseByName($addon->name);
 
-                // Same technical name does not mean same product: never decorate another vendor's module
                 if (null !== $database && false === $this->moduleIdentityChecker->isSameProduct($addon->name, (int) $addon->id)) {
                     $this->logger->warning(sprintf('Installed module %s is not the Addons product %s, catalogue data ignored.', $addon->name, $addon->id));
 

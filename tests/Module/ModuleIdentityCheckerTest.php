@@ -47,7 +47,7 @@ class ModuleIdentityCheckerTest extends TestCase
         $this->writeModule('giftcard', "\$this->module_key = 'timactive_key';");
         $this->writeModule('nokey', "\$this->author = 'PrestaShop';");
 
-        /** @var CacheProvider $cacheProvider DoctrineProvider extends CacheProvider */
+        /** @var CacheProvider $cacheProvider */
         $cacheProvider = DoctrineProvider::wrap(new ArrayAdapter());
 
         $this->apiClient = $this->createMock(ApiClient::class);

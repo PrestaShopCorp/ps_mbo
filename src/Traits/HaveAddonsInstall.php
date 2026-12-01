@@ -80,7 +80,6 @@ trait HaveAddonsInstall
         }
 
         try {
-            // Do not overwrite a module on disk with another vendor's product sharing its name
             $this->getRequiredService(ModuleIdentityChecker::class)->assertSameProduct($moduleName, $moduleId);
             $actionsManager->install($moduleId);
         } catch (\Exception $e) {

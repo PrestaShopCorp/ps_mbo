@@ -30,16 +30,10 @@ if (!defined('_PS_VERSION_')) {
     exit;
 }
 
-/**
- * Tells whether a module on disk is a given Addons product, using its module_key.
- * The technical name is not unique across vendors, the module_key is.
- */
 class ModuleIdentityChecker
 {
-    // A module_key never moves to another product
     private const CACHE_TTL = 60 * 60 * 24 * 7;
 
-    // Addons "check" answers HTTP 200 with this error code when the key is unknown
     private const UNKNOWN_KEY_ERROR_CODE = '0016';
 
     public function __construct(
@@ -50,9 +44,6 @@ class ModuleIdentityChecker
     ) {
     }
 
-    /**
-     * Fail-open, for read paths: null when the module has no key or Addons cannot be checked.
-     */
     public function isSameProduct(string $moduleName, int $idProduct): ?bool
     {
         try {
@@ -65,8 +56,6 @@ class ModuleIdentityChecker
     }
 
     /**
-     * Fail-closed, for write paths: only a module without key is let through unchecked.
-     *
      * @throws ModuleErrorException
      */
     public function assertSameProduct(string $moduleName, int $idProduct): void
@@ -92,9 +81,6 @@ class ModuleIdentityChecker
         return $this->getProductId($moduleName, $moduleKey) === $idProduct;
     }
 
-    /**
-     * Reads the key from the main class source: loading the class could fatal on a broken module.
-     */
     private function getModuleKey(string $moduleName): ?string
     {
         if (1 !== preg_match('/^[a-zA-Z0-9_-]+$/', $moduleName)) {
@@ -104,7 +90,6 @@ class ModuleIdentityChecker
         $mainClassFile = $this->moduleDirectory . $moduleName . '/' . $moduleName . '.php';
         $source = is_file($mainClassFile) ? file_get_contents($mainClassFile) : false;
 
-        // ponytail: matches the standard `$this->module_key = '...'`, any other form keeps the name-only behaviour
         if (false === $source || 1 !== preg_match('/\$this->module_key\s*=\s*[\'"]([^\'"]+)[\'"]/', $source, $matches)) {
             return null;
         }
@@ -112,11 +97,6 @@ class ModuleIdentityChecker
         return $matches[1];
     }
 
-    /**
-     * @return int the Addons product id, 0 when Addons does not know the key
-     *
-     * @throws \Throwable when Addons cannot be checked
-     */
     private function getProductId(string $moduleName, string $moduleKey): int
     {
         $cacheKey = 'mbo_addons_product_id_' . hash('sha256', $moduleKey);

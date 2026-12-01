@@ -348,8 +348,7 @@ class ContextBuilder
 
     private function getUpgradableModulesCacheKey(): string
     {
-        // _v2: drops lists computed before the module_key identity check (SM-971)
-        return sprintf('mbo_upgradable_modules_list_v2_%s', Config::getShopMboUuid());
+        return sprintf('mbo_upgradable_modules_list_%s', Config::getShopMboUuid());
     }
 
     /**

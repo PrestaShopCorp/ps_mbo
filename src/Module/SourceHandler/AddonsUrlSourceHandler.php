@@ -69,7 +69,6 @@ class AddonsUrlSourceHandler implements SourceHandlerInterface
 
     public function handle(string $source): void
     {
-        // Do not overwrite a module on disk with another vendor's product sharing its name
         $moduleName = $this->addonsUrlSourceRetriever->getModuleName($source);
         parse_str((string) parse_url($source, PHP_URL_QUERY), $query);
         if (null !== $moduleName && !empty($query['id_module'])) {

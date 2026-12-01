@@ -140,7 +140,6 @@ class ApiClient
 
     /**
      * Check if a module is distributed by Addons.
-     * Returns {success, id} with the Addons product id, or {errors: {code: "0016"}} (HTTP 200) for an unknown key.
      *
      * @param array{module_name: string, module_key: string} $params
      *
