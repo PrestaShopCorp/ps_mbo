@@ -25,6 +25,7 @@ use PrestaShop\Module\Mbo\Addons\ApiClient;
 use PrestaShop\Module\Mbo\Exception\ExpectedServiceNotFoundException;
 use PrestaShop\Module\Mbo\Helpers\ErrorHelper;
 use PrestaShop\Module\Mbo\Module\ActionsManager;
+use PrestaShop\Module\Mbo\Module\ModuleIdentityChecker;
 use PrestaShop\Module\Mbo\Service\HookExceptionHolder;
 
 if (!defined('_PS_VERSION_')) {
@@ -79,6 +80,7 @@ trait HaveAddonsInstall
         }
 
         try {
+            $this->getRequiredService(ModuleIdentityChecker::class)->assertSameProduct($moduleName, $moduleId);
             $actionsManager->install($moduleId);
         } catch (\Exception $e) {
             /** @var HookExceptionHolder $hookExceptionHolder */

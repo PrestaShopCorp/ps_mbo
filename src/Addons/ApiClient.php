@@ -141,7 +141,7 @@ class ApiClient
     /**
      * Check if a module is distributed by Addons.
      *
-     * @param array{username_addons: string, password_addons: string, module_name: string, module_key: string} $params
+     * @param array{module_name: string, module_key: string} $params
      *
      * @return \stdClass
      */

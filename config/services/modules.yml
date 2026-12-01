@@ -10,6 +10,12 @@ services:
       $localeCode: "@=service('translator').getLocale()"
       $dbPrefix: "@=service('prestashop.adapter.legacy.configuration').get('_DB_PREFIX_')"
 
+  PrestaShop\Module\Mbo\Module\ModuleIdentityChecker:
+    autowire: true
+    arguments:
+      $cacheProvider: '@Doctrine\Common\Cache\Psr6\DoctrineProvider'
+      $moduleDirectory: "@=service('prestashop.adapter.legacy.configuration').get('_PS_MODULE_DIR_')"
+
   PrestaShop\Module\Mbo\Module\FiltersFactory:
     autowire: true
 
