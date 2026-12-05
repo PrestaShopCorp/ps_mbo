@@ -38,6 +38,7 @@ class UseDisplayDashboardTopTest extends TestCase
         $this->assertTrue($module->smarty->getTemplateVars('shouldAttachRecommendedModulesButton'));
         $this->assertFalse($module->smarty->getTemplateVars('shouldAttachRecommendedModulesAfterContent'));
         $this->assertSame('/recommended-modules', $module->smarty->getTemplateVars('recommendedModulesUrl'));
+        $this->assertRecommendationCollaborators($module, 'Boost sales');
     }
 
     public function getRouteContexts(): array
@@ -61,6 +62,10 @@ class UseDisplayDashboardTopTest extends TestCase
 
         $this->assertSame('', $module->hookDisplayDashboardTop([]));
         $this->assertNull($module->smarty->getTemplateVars('shouldUseLegacyTheme'));
+        $this->assertSame([], $module->context->controller->jsFiles);
+        $this->assertSame([], $module->context->controller->cssFiles);
+        $this->assertSame([], $module->requestedServices);
+        $this->assertSame([], $module->translationRequests);
     }
 
     public function testModernAfterContentRouteKeepsModernTheme(): void
@@ -71,6 +76,7 @@ class UseDisplayDashboardTopTest extends TestCase
         $this->assertFalse($module->smarty->getTemplateVars('shouldUseLegacyTheme'));
         $this->assertTrue($module->smarty->getTemplateVars('shouldAttachRecommendedModulesAfterContent'));
         $this->assertFalse($module->smarty->getTemplateVars('shouldAttachRecommendedModulesButton'));
+        $this->assertRecommendationCollaborators($module, 'Make your deliveries easier');
     }
 
     public function testRepeatedHookCallDoesNotRenderTwice(): void
@@ -79,6 +85,18 @@ class UseDisplayDashboardTopTest extends TestCase
 
         $this->assertSame('module:ps_mbo/views/templates/hook/recommended-modules.tpl', $module->hookDisplayDashboardTop([]));
         $this->assertSame('', $module->hookDisplayDashboardTop([]));
+        $this->assertRecommendationCollaborators($module, 'Boost sales');
+    }
+
+    private function assertRecommendationCollaborators(object $module, string $title): void
+    {
+        $this->assertSame(['/modules/ps_mbo/views/js/recommended-modules.js?v=5.3.4'], $module->context->controller->jsFiles);
+        $this->assertSame(['/modules/ps_mbo/views/css/recommended-modules.css'], $module->context->controller->cssFiles);
+        $this->assertSame(['prestashop.router'], $module->requestedServices);
+        $this->assertSame([
+            ['message' => 'Close', 'parameters' => [], 'domain' => 'Admin.Actions'],
+            ['message' => $title, 'parameters' => [], 'domain' => 'Modules.Mbo.Recommendedmodulesandservices'],
+        ], $module->translationRequests);
     }
 
     private function createModule(bool $legacyContext, string $controllerName): object
@@ -97,6 +115,10 @@ class UseDisplayDashboardTopTest extends TestCase
 
             public \Smarty $smarty;
 
+            public array $requestedServices = [];
+
+            public array $translationRequests = [];
+
             private bool $legacyContext;
 
             private UrlGeneratorInterface $router;
@@ -106,15 +128,20 @@ class UseDisplayDashboardTopTest extends TestCase
                 $this->legacyContext = $legacyContext;
                 $this->router = $router;
                 $this->smarty = new \Smarty();
-                $controller = new class {
-                    public string $controller_name;
+                // Preserve the native controller_name property on this lightweight controller double.
+                $controller = new class extends \stdClass {
+                    public array $jsFiles = [];
+
+                    public array $cssFiles = [];
 
                     public function addJs(string $path): void
                     {
+                        $this->jsFiles[] = $path;
                     }
 
                     public function addCSS(string $path): void
                     {
+                        $this->cssFiles[] = $path;
                     }
                 };
                 $controller->controller_name = $controllerName;
@@ -128,6 +155,8 @@ class UseDisplayDashboardTopTest extends TestCase
 
             public function getRequiredService(string $service): UrlGeneratorInterface
             {
+                $this->requestedServices[] = $service;
+
                 return $this->router;
             }
 
@@ -143,6 +172,8 @@ class UseDisplayDashboardTopTest extends TestCase
 
             public function trans(string $message, array $parameters, string $domain): string
             {
+                $this->translationRequests[] = ['message' => $message, 'parameters' => $parameters, 'domain' => $domain];
+
                 return $message;
             }
 
