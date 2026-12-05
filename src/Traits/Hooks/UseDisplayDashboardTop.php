@@ -250,7 +250,7 @@ trait UseDisplayDashboardTop
         $this->smarty->assign([
             'shouldAttachRecommendedModulesAfterContent' => $shouldAttachRecommendedModulesAfterContent,
             'shouldAttachRecommendedModulesButton' => $shouldAttachRecommendedModulesButton,
-            'shouldUseLegacyTheme' => $this->isAdminLegacyContext() || $hookParams['route'] === 'admin_legacy_controller_route',
+            'shouldUseLegacyTheme' => $this->isAdminLegacyContext() || ($hookParams['route'] ?? null) === 'admin_legacy_controller_route',
             'recommendedModulesCloseTranslated' => $this->trans('Close', [], 'Admin.Actions'),
             'recommendedModulesUrl' => $recommendedModulesUrl,
             'recommendedModulesTitleTranslated' => $this->getRecommendedModulesButtonTitle($controller),
