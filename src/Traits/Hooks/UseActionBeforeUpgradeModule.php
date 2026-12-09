@@ -65,11 +65,13 @@ trait UseActionBeforeUpgradeModule
         try {
             $moduleDataProvider = $this->getRequiredService(ModuleDataProvider::class);
             $dbData = $moduleDataProvider->findByName($moduleName);
-            $onDiskModule = \Module::getInstanceByName($moduleName);
+            // Parse the version from disk without including the module class: loading the old
+            // class here would make the upgrade scripts of the downloaded version run against it.
+            $diskVersion = \Module::getModuleVersion($moduleName);
 
-            return $onDiskModule !== false
+            return $diskVersion !== ''
                 && isset($dbData['version'])
-                && version_compare((string) $onDiskModule->version, $dbData['version'], '>');
+                && version_compare($diskVersion, $dbData['version'], '>');
         } catch (\Exception $e) {
             ErrorHelper::reportError($e);
 
