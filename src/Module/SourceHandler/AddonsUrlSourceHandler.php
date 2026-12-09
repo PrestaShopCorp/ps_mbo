@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace PrestaShop\Module\Mbo\Module\SourceHandler;
 
+use PrestaShop\Module\Mbo\Module\ModuleIdentityChecker;
 use PrestaShop\Module\Mbo\Module\SourceRetriever\AddonsUrlSourceRetriever;
 use PrestaShop\PrestaShop\Core\Module\SourceHandler\SourceHandlerInterface;
 use PrestaShop\PrestaShop\Core\Module\SourceHandler\ZipSourceHandler;
@@ -41,12 +42,19 @@ class AddonsUrlSourceHandler implements SourceHandlerInterface
      */
     private $addonsUrlSourceRetriever;
 
+    /**
+     * @var ModuleIdentityChecker
+     */
+    private $moduleIdentityChecker;
+
     public function __construct(
         AddonsUrlSourceRetriever $addonsUrlSourceRetriever,
         ZipSourceHandler $zipSourceHandler,
+        ModuleIdentityChecker $moduleIdentityChecker,
     ) {
         $this->zipSourceHandler = $zipSourceHandler;
         $this->addonsUrlSourceRetriever = $addonsUrlSourceRetriever;
+        $this->moduleIdentityChecker = $moduleIdentityChecker;
     }
 
     public function canHandle($source): bool
@@ -61,6 +69,12 @@ class AddonsUrlSourceHandler implements SourceHandlerInterface
 
     public function handle(string $source): void
     {
+        $moduleName = $this->addonsUrlSourceRetriever->getModuleName($source);
+        parse_str((string) parse_url($source, PHP_URL_QUERY), $query);
+        if (null !== $moduleName && !empty($query['id_module'])) {
+            $this->moduleIdentityChecker->assertSameProduct($moduleName, (int) $query['id_module']);
+        }
+
         $path = $this->addonsUrlSourceRetriever->get($source);
         $this->zipSourceHandler->handle($path);
         @unlink($path);
