@@ -153,7 +153,7 @@ class UseDisplayDashboardTopTest extends TestCase
                 return $this->legacyContext;
             }
 
-            public function getRequiredService(string $service): UrlGeneratorInterface
+            public function getRequiredService(string $service): object
             {
                 $this->requestedServices[] = $service;
 
