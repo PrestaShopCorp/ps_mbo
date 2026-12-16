@@ -9,7 +9,6 @@ paths:
 
 - PHPUnit 9.x
 - Use `MockeryTestCase` (from `mockery/mockery`) when you need expressive mock expectations; use `createMock()` for simple stubs
-- Workflow tests extend `AbstractTransitionTest` — check it for helper methods before writing boilerplate
 - Namespace mirrors `src/`: `PrestaShop\Module\Mbo\Tests\*`
 
 ## Test structure
@@ -21,7 +20,7 @@ paths:
 
 ## What to test
 
-- Unit tests for pure logic (Filters, Workflow transitions, VO construction)
+- Unit tests for pure logic (Filters, VO construction)
 - Mock external dependencies (Distribution API clients, PS `Db`, `Module`) — not internal collaborators
 - Do not test the PS framework itself; test the module's own behavior
 

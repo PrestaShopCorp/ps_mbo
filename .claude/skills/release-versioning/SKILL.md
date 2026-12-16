@@ -154,8 +154,8 @@ Rules for the Marketplace changelog:
 - English, plain language, no internal/technical terms (no class names, no PHP version
   internals unless merchant-relevant, no refactor/CI/chore noise).
 - Group commits by merchant-visible benefit, not by commit type.
-- 2 to 4 bullet points max. Collapse internal-only work (refactor, ci, chore, build,
-  test, deps) into a single line like "Stability, performance, and security improvements."
+- A short list a merchant can scan: one bullet per merchant-visible benefit. Collapse internal-only work
+  (refactor, ci, chore, build, test, deps) into a single line like "Stability, performance, and security improvements."
 - Keep `feat:`/`fix:` user-facing changes as their own bullets, reworded as benefits.
 
 Output it in a fenced block titled `What's new in <new_version>` so it can be pasted

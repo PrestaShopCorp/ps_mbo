@@ -47,6 +47,6 @@ arguments:
 | `accounts.yml` | ps_accounts integration services |
 | `cdc.yml` | CDC context builder and related services |
 | `modules.yml` | Module collection, repository, builder |
-| `security.yml` | HMAC verifier and legacy API security (v8 remnant, read-only) |
+| `security.yml` | `AdminAuthenticationProvider` (outbound API auth, v8 remnant, read-only) and `PermissionChecker` |
 
 Add new services to the file that owns their domain; do not dump everything into a catch-all file.
