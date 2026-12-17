@@ -18,13 +18,13 @@ Every hook trait must follow this order:
 
 ## Service access
 
-- Retrieve required services via `$this->getRequiredService(ServiceClass::class)` (trait `Traits\ResolvesServices`), never via `new`. It resolves from the container and throws `ExpectedServiceNotFoundException` when the service is missing, so callers no longer repeat the `get() + null-check + throw` boilerplate.
+- Retrieve required services via `$this->getRequiredService(ServiceClass::class)` (trait `Traits\ResolvesServices`), never via `new`. It resolves from the container and throws `ExpectedServiceNotFoundException` when the service is missing, so callers need no null check of their own.
 - Use a `::class` reference where the service is registered by class name. PS-core ids without a class alias (e.g. the `router` service) are passed as a string id; keep a `@var` annotation on those calls for type narrowing.
 - Wrap service retrieval in try/catch; on exception call `ErrorHelper::reportError($e)` then return the safe neutral value (`''` for display hooks, not `false`).
 
 ## Hook return types
 
-- Display hooks (`hookDisplay*`, `hookDashboard*`): return type `false|string`, return `''` on error (not `false`)
+- Display hooks (`hookDisplay*`, `hookDashboard*`): return type `string`, return `''` on error (not `false`). Applies to new or touched hooks: `hookDashboardZoneOne()` and `hookDashboardZoneThree()` are still untyped (`@return false|string`)
 - Action hooks (`hookAction*`): typically `void` or `array`; document expected shape if array
 
 ## Exception handling in hooks

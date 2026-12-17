@@ -45,7 +45,7 @@ It tells reviewers which commit the description matches, and tells a later run w
 4. **Collect** (in parallel), always against `origin/<base>`, never a local branch: `git log origin/<base>..HEAD --oneline`, `git diff origin/<base>...HEAD --stat`, `git diff origin/<base>...HEAD`, `git status --short`. If uncommitted changes remain, flag them and ask whether they belong in the PR.
 5. **Ticket**: look for `SM-\d+` (or another Jira key) in the branch name, the commits, then the conversation. If you find one, read it with `getJiraIssue` (Atlassian MCP) to source the business impact.
 6. **Draft** the body by filling in `.github/PULL_REQUEST_TEMPLATE.md`:
-   - TL;DR: 3 lines max. What changes, for whom. No "how".
+   - TL;DR: what changes and for whom, short enough to read at a glance. No "how".
    - Intent review: plain language, short bullets, written for a reviewer who never read the conversation. No transcript, no tool-call noise.
      - Intent: what the user asked for, in their words.
      - Choices made: the chosen option, the rejected alternative and why.

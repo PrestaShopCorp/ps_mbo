@@ -17,9 +17,10 @@ Templates must only display data already prepared by the controller or hook meth
 
 ## CDC templates (`.tpl` in `hook/`)
 
-- The CDC JS bundle URL comes from the `$mbo_cdc_url` Smarty variable, never hardcoded
+- The CDC JS bundle URL comes from the `$cdc_url` Smarty variable, never hardcoded
 - Do not reference `assets.prestashop3.com` or any CDN URL directly
-- The error fallback URL comes from the `$mbo_error_url` variable set by `HaveCdcComponent::smartyDisplayTpl()`
+- The CDC fallback script URL comes from `$cdc_error_url` (set by `getCdcMediaUrl()` in `Traits\UseHooks`)
+- The `data-error-path` route comes from `$cdcErrorUrl`, assigned by `HaveCdcComponent::smartyDisplayTpl()`
 
 ## Twig admin templates
 

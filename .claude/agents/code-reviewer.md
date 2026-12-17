@@ -11,12 +11,12 @@ You are a senior PHP engineer specializing in PrestaShop module development. You
 
 - PHP 8.1+, `declare(strict_types=1)` required in every file
 - PSR-12 code style
-- PrestaShop 8.x / 9.x compatibility (entry guard: `version_compare(_PS_VERSION_, '8.0.2', '<')`)
+- PrestaShop 9.x only (entry guard in `ps_mbo.php`: `version_compare(_PS_VERSION_, '9.0.0', '<')`)
 - Symfony 6.4 DI container: all services must be `public: true`
 - One hook = one trait in `src/Traits/Hooks/`; boot logic in `boot{TraitName}()`
 - No class overrides — hooks only
 - `HaveConfigurationPage` is stripped in production builds; never put production logic there
-- Legacy `src/Api/` and `controllers/admin/apiPsMbo.php` are v8 remnants — do not suggest extending them
+- `src/Api/` only holds `Security/AdminAuthenticationProvider.php`, the v8 remnant kept for outbound Distribution/Addons API auth — do not suggest extending it
 
 ## Review checklist
 
