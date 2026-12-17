@@ -24,7 +24,7 @@ Every hook trait must follow this order:
 
 ## Hook return types
 
-- Display hooks (`hookDisplay*`, `hookDashboard*`): return type `string`, return `''` on error (not `false`)
+- Display hooks (`hookDisplay*`, `hookDashboard*`): return type `string`, return `''` on error (not `false`). Applies to new or touched hooks: `hookDashboardZoneOne()` and `hookDashboardZoneThree()` are still untyped (`@return false|string`)
 - Action hooks (`hookAction*`): typically `void` or `array`; document expected shape if array
 
 ## Exception handling in hooks
