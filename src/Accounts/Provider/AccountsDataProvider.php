@@ -191,6 +191,11 @@ class AccountsDataProvider
     {
         $module = \Module::getInstanceByName($this->moduleName);
 
+        // The module can still be registered in the database while its files are missing
+        if (!$module) {
+            return false;
+        }
+
         return version_compare(
             $module->version,
             $this->psAccountsVersion,
